@@ -21,6 +21,9 @@ local ensure_packer = function()
   -- lua-line theme
   use "nvim-lualine/lualine.nvim"
 
+  -- GitHub Copilot
+  use 'github/copilot.vim'
+
   -- nvim tree for sidebar & telescope
   use "nvim-tree/nvim-tree.lua"
   use "nvim-tree/nvim-web-devicons"
