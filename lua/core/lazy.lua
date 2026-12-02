@@ -97,6 +97,13 @@ require("lazy").setup({
     dependencies = { "williamboman/mason-lspconfig.nvim", "neovim/nvim-lspconfig" },
     config = cfg("core.plugins.lsp.mason"),
   },
+  -- Herramientas que no son servidores LSP (formateadores): se instalan solas
+  -- en un clon nuevo. mason-lspconfig sólo acepta servidores, de ahí separarlo.
+  {
+    "WhoIsSethDaniel/mason-tool-installer.nvim",
+    dependencies = { "williamboman/mason.nvim" },
+    config = cfg("core.plugins.lsp.mason-tools"),
+  },
   {
     "neovim/nvim-lspconfig",
     dependencies = { "hrsh7th/cmp-nvim-lsp", "williamboman/mason.nvim" },

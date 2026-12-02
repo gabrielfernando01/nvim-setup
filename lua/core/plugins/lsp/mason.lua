@@ -13,9 +13,8 @@ mason.setup({
 })
 
 -- Servidores LSP (mason-lspconfig sólo acepta nombres de servidores).
--- Los formateadores NO van aquí: prettier y stylua se instalan aparte con
---   :MasonInstall prettier stylua
--- (ya están instalados en este equipo).
+-- Los formateadores (prettier, stylua) van en mason-tools.lua.
+-- harper_ls no está: es un corrector de inglés y el contenido es español.
 mason_lspconfig.setup({
   ensure_installed = {
     "lua_ls",
@@ -26,7 +25,6 @@ mason_lspconfig.setup({
     "marksman",
     "texlab",
     "remark_ls",
-    "harper_ls",
     "tailwindcss",
     "rust_analyzer",
     "pyright",
