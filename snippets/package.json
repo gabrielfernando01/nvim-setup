@@ -1,0 +1,15 @@
+{
+  "name": "nvim-setup-snippets",
+  "contributes": {
+    "snippets": [
+      {
+        "language": ["markdown"],
+        "path": "./markdown.json"
+      },
+      {
+        "language": ["tex", "plaintex", "latex"],
+        "path": "./latex.json"
+      }
+    ]
+  }
+}

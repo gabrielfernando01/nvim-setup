@@ -7,7 +7,11 @@ local luasnip = require("luasnip")
 local lspkind = require("lspkind")
 
 -- load friendly-snippets
-require("luasnip/loaders/from_vscode").lazy_load()
+require("luasnip/loaders.from_vscode").lazy_load()
+-- snippets propios del repo (~/.config/nvim/snippets)
+require("luasnip.loaders.from_vscode").lazy_load({
+  paths = { vim.fn.stdpath("config") .. "/snippets" },
+})
 
 vim.opt.completeopt = "menu,menuone,noselect"
 
@@ -25,6 +29,24 @@ cmp.setup({
     ["<C-Space>"] = cmp.mapping.complete(),
     ["<C-e>"] = cmp.mapping.abort(),
     ["<CR>"] = cmp.mapping.confirm({ select = false }),
+    ["<Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item()
+      elseif luasnip.expand_or_locally_jumpable() then
+        luasnip.expand_or_jump()
+      else
+        fallback()
+      end
+    end, { "i", "s" }),
+    ["<S-Tab>"] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item()
+      elseif luasnip.locally_jumpable(-1) then
+        luasnip.jump(-1)
+      else
+        fallback()
+      end
+    end, { "i", "s" }),
   }),
   sources = cmp.config.sources({
     { name = "nvim_lsp" },

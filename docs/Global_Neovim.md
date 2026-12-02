@@ -218,6 +218,11 @@ Al escribir código, el autocompletado aparece solo:
 | `Ctrl+Espacio` | Forzar sugerencias |
 | `Ctrl+e` | Cerrar el menú |
 
+**Snippets personalizados** (LuaSnip, estilo VS Code) en `snippets/`: para
+Markdown (`sn`, `sn2`, `ssn`, `snn`, `snn2`, `lim`, `conv`) y LaTeX/tex
+(`sn`, `ssn`, `snn`, `lim`, `conv`). Escribe el prefijo, acepta con `Enter` (o
+`Tab`) y usa `Tab` / `S-Tab` para saltar entre los campos del snippet.
+
 ### Markdown
 
 | Atajo | Acción |
