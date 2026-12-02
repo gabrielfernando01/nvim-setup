@@ -59,6 +59,12 @@ vim.keymap.set("n", "<leader>p", function() require("core.preview").carbonyl() e
 vim.keymap.set("n", "<leader>P", function() require("core.preview").close() end, { desc = "Cerrar preview HTML" })
 vim.keymap.set("n", "<leader>mw", function() require("core.preview").w3m() end, { desc = "Preview texto (w3m)" })
 
+-- Imágenes referenciadas en HTML/Markdown
+vim.keymap.set("n", "<leader>ip", function() require("core.images").preview() end, { desc = "Preview imagen + dimensiones (chafa)" })
+vim.keymap.set("n", "<leader>ii", function() require("core.images").info() end, { desc = "Sólo comprobar ruta y dimensiones" })
+vim.keymap.set("n", "<leader>io", function() require("core.images").open_gui() end, { desc = "Abrir imagen en Gwenview" })
+vim.keymap.set("n", "<leader>iP", function() require("core.images").open_sixel() end, { desc = "Abrir imagen en xterm (Sixel)" })
+
 -- Renombrar archivo (sustituye :TypescriptRenameFile)
 vim.keymap.set("n", "<leader>rf", function()
   local old = vim.api.nvim_buf_get_name(0)

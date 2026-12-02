@@ -12,7 +12,10 @@ mason.setup({
   ui = { border = "rounded" },
 })
 
--- Herramientas: servidores LSP + formateadores
+-- Servidores LSP (mason-lspconfig sólo acepta nombres de servidores).
+-- Los formateadores NO van aquí: prettier y stylua se instalan aparte con
+--   :MasonInstall prettier stylua
+-- (ya están instalados en este equipo).
 mason_lspconfig.setup({
   ensure_installed = {
     "lua_ls",
@@ -30,8 +33,6 @@ mason_lspconfig.setup({
     "lemminx",
     "dockerls",
     "bashls",
-    "prettier",
-    "stylua",
   },
   automatic_installation = true,
   -- No habilitar automáticamente todos los servidores instalados:
