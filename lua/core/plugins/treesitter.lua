@@ -1,15 +1,17 @@
-require'nvim-treesitter.configs'.setup {
-
--- A list of parser names, or "all"
-  ensure_installed = { "c", "lua", "java", "python", "rust", "ruby", "vim", "javascript", "sql" },
- 
-  autotag = {
-      enable = true,
+require('nvim-treesitter.configs').setup {
+  -- Parsers necesarios para HTML/CSS/JS/Markdown + LaTeX
+  ensure_installed = {
+    "c", "lua", "java", "python", "rust", "ruby", "vim",
+    "javascript", "typescript", "tsx", "css", "html", "json", "sql",
+    "markdown", "markdown_inline", "latex", "bash", "yaml", "toml",
   },
-  -- Install parsers sync
+
   sync_install = false,
   auto_install = true,
   highlight = {
+    enable = true,
+  },
+  indent = {
     enable = true,
   },
 }

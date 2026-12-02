@@ -1,14 +1,8 @@
-local saga_status, saga = pcall(require, "lspsaga")
-if not saga_status then
-    return
+local ok, saga = pcall(require, "lspsaga")
+if not ok then
+  return
 end
 
-saga.setup({
-    move_in_saga = { prev = "<C-k", next = "<C-j>" },
-    finder_action_keys = {
-        open = "<CR>",
-    },
-    definition_action_keys = {
-        edit = "<CR>",
-    },
-})
+-- Configuración mínima y válida para lspsaga 3.x (la anterior era de la 2.x
+-- y además tenía una tabla mal cerrada).
+saga.setup({})
