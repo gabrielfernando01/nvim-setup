@@ -122,6 +122,18 @@ else
   warn "no se pudieron instalar; dentro de nvim ejecuta :MasonInstall prettier stylua"
 fi
 
+# El parser de LaTeX necesita un ABI concreto; ver el script para el detalle.
+info "Comprobando parser de LaTeX"
+if [[ -x "$REPO_DIR/scripts/install-latex-parser.sh" ]]; then
+  if "$REPO_DIR/scripts/install-latex-parser.sh"; then
+    ok "parser de LaTeX listo"
+  else
+    warn "no se pudo compilar el parser latex; ejecuta scripts/install-latex-parser.sh"
+  fi
+else
+  warn "falta scripts/install-latex-parser.sh"
+fi
+
 # ---------------------------------------------------------------------------
 # 4. Extras opcionales (sin sudo)
 # ---------------------------------------------------------------------------

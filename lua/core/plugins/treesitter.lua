@@ -3,7 +3,9 @@ require('nvim-treesitter.configs').setup {
   ensure_installed = {
     "c", "lua", "java", "python", "rust", "ruby", "vim",
     "javascript", "typescript", "tsx", "css", "html", "json", "sql",
-    "markdown", "markdown_inline", "latex", "bash", "yaml", "toml",
+    -- latex se compila aparte con scripts/install-latex-parser.sh: el CLI
+    -- tree-sitter 0.24 no puede generar el ABI 15 que pide Neovim 0.11.
+    "markdown", "markdown_inline", "bash", "yaml", "toml",
   },
 
   sync_install = false,

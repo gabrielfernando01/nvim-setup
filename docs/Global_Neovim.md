@@ -81,6 +81,9 @@ descarga los formateadores. Si quieres además la fuente, Carbonyl y `utftex`:
 ./install.sh --extras
 ```
 
+`install.sh` también compila el parser de LaTeX con
+`scripts/install-latex-parser.sh` (necesita el CLI `tree-sitter` y `gcc`).
+
 ### 1.4 Primer arranque
 
 ```bash
@@ -91,7 +94,8 @@ La primera vez tarda un poco:
 
 1. **lazy.nvim** descarga los plugins.
 2. **Mason** instala los servidores LSP (HTML, CSS, TypeScript, Markdown, Lua…).
-3. **Tree-sitter** compila los parsers.
+3. **Tree-sitter** compila los parsers (el de LaTeX lo deja listo
+   `install.sh`).
 
 Puedes ver el progreso con `:Lazy` y `:Mason`. Espera a que terminen antes de
 cerrar. Después, comprueba que todo está sano:
@@ -313,7 +317,7 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | Iconos como cuadros | Instala una Nerd Font y selecciónala en la terminal (`./install.sh --extras`) |
 | `carbonyl no está en el PATH` | `./install.sh --extras` o instala Carbonyl a mano |
 | Las fórmulas se ven en crudo | Falta `utftex`: `./install.sh --extras` |
-| Error al instalar el parser `latex` | Instala el CLI `tree-sitter` (`cargo install tree-sitter-cli` o binario oficial) y ejecuta `:TSInstall latex` |
+| Error al instalar el parser `latex` | Instala el CLI `tree-sitter` (`cargo install tree-sitter-cli` o binario oficial) y ejecuta `./scripts/install-latex-parser.sh` |
 | El portapapeles no funciona | `sudo apt install xclip` (X11) |
 | El LSP no arranca | `:checkhealth vim.lsp`, `:Mason`; espera a que termine la instalación |
 | Neovim da errores al arrancar | Comprueba `nvim --version` (debe ser 0.11+) y ejecuta `:checkhealth` |
@@ -335,6 +339,7 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | `lua/core/plugins/lsp/mason-tools.lua` | Formateadores que Mason instala |
 | `lua/core/preview.lua` | Vista previa HTML (Carbonyl/w3m) |
 | `lua/core/images.lua` | Vista previa de imágenes |
+| `scripts/install-latex-parser.sh` | Compila el parser de LaTeX |
 
 Para añadir un servidor LSP: instálalo con `:MasonInstall nombre` y añade su
 nombre a la lista de `lspconfig.lua`. Para añadir un formateador: instálalo con

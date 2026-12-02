@@ -29,7 +29,8 @@ nvim
 ```
 
 `install.sh` **no usa `sudo`**. Instala los plugins de lazy.nvim, crea el enlace
-`fd -> fdfind` si hace falta y descarga `prettier` y `stylua` con Mason.
+`fd -> fdfind` si hace falta, descarga `prettier` y `stylua` con Mason y compila
+el parser de LaTeX (ver más abajo).
 
 Para añadir también la fuente Nerd, Carbonyl (preview HTML) y `utftex` (LaTeX):
 
@@ -72,6 +73,8 @@ sudo apt install -y git curl unzip build-essential ripgrep fd-find \
 
 - `git`, `curl`, `unzip`: descargar plugins y herramientas.
 - `build-essential`: compilar parsers de Tree-sitter y `telescope-fzf-native`.
+- `tree-sitter` CLI: generar el parser de LaTeX (`scripts/install-latex-parser.sh`).
+  Si no está, instálalo con `cargo install tree-sitter-cli` o el binario oficial.
 - `ripgrep` (`rg`): búsqueda de texto con Telescope.
 - `fd-find`: búsqueda de archivos. **En Debian el binario se llama `fdfind`**;
   `install.sh` crea el enlace `~/.local/bin/fd`.
@@ -116,13 +119,15 @@ Si prefieres hacerlo a mano, los comandos están en
 | Servidores LSP de `mason.lua` (en el primer arranque) | Paquetes del sistema (`rg`, `fd`, `xclip`, `node`, `gcc`…) |
 | `prettier` y `stylua` (Mason) | Fuente Nerd (`--extras`) |
 | Parsers de Tree-sitter de `treesitter.lua` | Carbonyl (`--extras`) |
-| Opciones, atajos y configuración de plugins | `utftex` (`--extras`) |
-| | Login de Copilot (`:Copilot setup`) |
+| Parser de LaTeX (`scripts/install-latex-parser.sh`) | `utftex` (`--extras`) |
+| Opciones, atajos y configuración de plugins | Login de Copilot (`:Copilot setup`) |
 
-> El parser de **LaTeX** necesita el CLI `tree-sitter` para generarse. Si no está,
-> `:TSInstall latex` falla y las fórmulas se ven en crudo. Instálalo con
-> `cargo install tree-sitter-cli` o descarga el binario oficial, y ejecuta
-> `:TSInstall latex`.
+> **Parser de LaTeX.** No se instala con `:TSInstall` porque el CLI
+> `tree-sitter` 0.24 no puede generar el ABI 15 que pide Neovim 0.11.
+> `install.sh` ejecuta `scripts/install-latex-parser.sh`, que intenta el ABI de
+> Neovim y cae a ABI 14 si hace falta. Si el CLI no está, instálalo con
+> `cargo install tree-sitter-cli` o descarga el binario oficial y vuelve a
+> ejecutar `./scripts/install-latex-parser.sh`.
 
 ---
 
@@ -133,6 +138,8 @@ Si prefieres hacerlo a mano, los comandos están en
 ├── init.lua                       # arranque: netrw off + opciones + atajos + lazy
 ├── lazy-lock.json                 # versiones exactas de los plugins
 ├── install.sh                     # instalador sin sudo
+├── scripts/
+│   └── install-latex-parser.sh    # compila el parser latex (ABI 14)
 ├── docs/
 │   └── Global_Neovim.md           # manual de uso y atajos
 └── lua/core/
@@ -193,7 +200,7 @@ rm -rf ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
 | Iconos como cuadros | Falta la Nerd Font o no está seleccionada en la terminal |
 | `carbonyl no está en el PATH` | `./install.sh --extras` |
 | Fórmulas LaTeX en crudo | Falta `utftex` (`./install.sh --extras`) o el parser `latex` |
-| Error al instalar `latex` | Instala el CLI `tree-sitter` y ejecuta `:TSInstall latex` |
+| Error al instalar `latex` | Instala el CLI `tree-sitter` y ejecuta `./scripts/install-latex-parser.sh` |
 | El portapapeles no funciona | `sudo apt install xclip` (X11) |
 | El LSP no arranca | Espera a Mason; revisa `:checkhealth vim.lsp` y `:Mason` |
 | Errores al arrancar | Comprueba `nvim --version` (0.11+) y ejecuta `:checkhealth` |
