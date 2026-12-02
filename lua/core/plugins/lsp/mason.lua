@@ -24,7 +24,6 @@ mason_lspconfig.setup({
     "jsonls",
     "marksman",
     "texlab",
-    "remark_ls",
     "tailwindcss",
     "rust_analyzer",
     "pyright",

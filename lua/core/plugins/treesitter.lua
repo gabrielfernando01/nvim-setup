@@ -1,3 +1,7 @@
+-- Carga directivas/predicados de nvim-treesitter (p.ej. #set-lang-from-info-string!)
+-- Neovim 0.11.5+ lo trae builtin, pero 0.11.1 no; sin esto falla al abrir markdown.
+pcall(require, "nvim-treesitter.query_predicates")
+
 require('nvim-treesitter.configs').setup {
   -- Parsers necesarios para HTML/CSS/JS/Markdown + LaTeX
   ensure_installed = {
