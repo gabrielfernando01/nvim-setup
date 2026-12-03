@@ -18,23 +18,53 @@ local function notify(msg, hl)
   vim.api.nvim_echo({ { msg, hl or "None" } }, true, {})
 end
 
--- Extrae la ruta de imagen de una línea: <img src="..."> o ![](ruta)
+-- Extrae rutas de imagen de una línea con su columna (1-based).
+-- Soporta: <img src="..."> y markdown ![alt](ruta) / ![alt](<ruta con espacios>)
 local function parse_line(line)
-  local tag = line:match("<img[^>]*>")
-  if tag then
+  local matches = {}
+
+  -- <img ... src="...">
+  local search = 1
+  while true do
+    local ts, te, tag = line:find("(<img[^>]*>)", search)
+    if not ts then
+      break
+    end
     local src = tag:match('src%s*=%s*["\']([^"\']+)["\']')
     if src then
-      return src, {
-        width = tag:match('width%s*=%s*["\']?([%d%.]+)'),
-        height = tag:match('height%s*=%s*["\']?([%d%.]+)'),
-      }
+      table.insert(matches, {
+        src = src,
+        col = ts,
+        attrs = {
+          width = tag:match('width%s*=%s*["\']?([%d%.]+)'),
+          height = tag:match('height%s*=%s*["\']?([%d%.]+)'),
+        },
+      })
     end
+    search = te + 1
   end
-  local md = line:match("!%[[^%]]*%]%(([^%s%)]+)")
-  if md then
-    return md, {}
+
+  -- Markdown: ![alt](<path con espacios>) o ![alt](path "title")
+  search = 1
+  while true do
+    local ms, me, inner = line:find("!%[[^%]]*%]%((.-)%)", search)
+    if not ms then
+      break
+    end
+    local src = inner:match("^%s*<([^>]+)>") -- <path con espacios>
+    if not src then
+      src = inner:match("^%s*(%S+)") -- path (posible title después)
+    end
+    if src then
+      table.insert(matches, { src = src, col = ms, attrs = {} })
+    end
+    search = me + 1
   end
-  return nil
+
+  table.sort(matches, function(a, b)
+    return a.col < b.col
+  end)
+  return matches
 end
 
 local function clean_src(src)
@@ -62,6 +92,87 @@ local function resolve(path)
   return vim.fs.normalize(base .. "/" .. path)
 end
 
+local function pick_closest(matches, col)
+  if #matches == 0 then
+    return nil
+  end
+  local best, best_dist
+  for _, m in ipairs(matches) do
+    local dist = math.abs(m.col - col)
+    if not best_dist or dist < best_dist then
+      best, best_dist = m, dist
+    end
+  end
+  return best
+end
+
+-- Escanea todo el buffer para encontrar imágenes, incluyendo <img> multilínea.
+-- Devuelve matches con row (1-based), col (1-based en su línea), src, attrs.
+local function scan_buffer(lines)
+  local matches = {}
+  local seen = {} -- evita duplicados por row+src
+
+  local function add(row, col, src, attrs)
+    local key = row .. "\0" .. src .. "\0" .. col
+    if seen[key] then
+      return
+    end
+    seen[key] = true
+    table.insert(matches, { row = row, col = col, src = src, attrs = attrs or {} })
+  end
+
+  -- Markdown por línea (normalmente single-line)
+  for i, line in ipairs(lines) do
+    for _, m in ipairs(parse_line(line)) do
+      -- parse_line ya captura markdown; los img single-line también
+      if not line:sub(m.col, m.col + 3):lower():match("^<img") then
+        add(i, m.col, m.src, m.attrs)
+      end
+    end
+  end
+
+  -- <img ...> tags, incluyendo multilínea: buscar en texto unido
+  local text = table.concat(lines, "\n")
+  -- mapa de offset (1-based en text) -> row
+  local line_starts = { 1 }
+  for i = 1, #lines do
+    line_starts[i + 1] = line_starts[i] + #lines[i] + 1
+  end
+  local function offset_to_row(off)
+    local lo, hi = 1, #lines
+    while lo < hi do
+      local mid = math.floor((lo + hi + 1) / 2)
+      if line_starts[mid] <= off then
+        lo = mid
+      else
+        hi = mid - 1
+      end
+    end
+    return lo, off - line_starts[lo] + 1
+  end
+
+  local search = 1
+  while true do
+    local ts, te, tag = text:find("(<img%s[^>]*>)", search)
+    if not ts then
+      break
+    end
+    local src = tag:match('src%s*=%s*["\']([^"\']+)["\']')
+    if src then
+      local row, col = offset_to_row(ts)
+      add(row, col, src, {
+        width = tag:match('width%s*=%s*["\']?([%d%.]+)'),
+        height = tag:match('height%s*=%s*["\']?([%d%.]+)'),
+      })
+    end
+    search = te + 1
+  end
+
+  -- También capturar <img que no cierra en la misma "palabra" por formato raro no aplica;
+  -- el patrón [^>]*> ya cruza líneas en Lua? No: [^>] incluye \n en Lua. Sí.
+  return matches
+end
+
 -- Devuelve la ruta de la imagen "bajo el cursor" (o la más cercana).
 local function find_image()
   -- nvim-tree: nodo seleccionado
@@ -81,27 +192,59 @@ local function find_image()
     return name, {}
   end
 
-  -- línea actual
-  local src, attrs = parse_line(vim.api.nvim_get_current_line())
-  if src then
-    return resolve(src), attrs
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local row, col = cursor[1], cursor[2] + 1 -- col 1-based
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local all = scan_buffer(lines)
+
+  if #all == 0 then
+    return nil
   end
 
-  -- la más cercana en el buffer
-  local cursor = vim.api.nvim_win_get_cursor(0)[1]
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-  local best, best_attrs, best_dist
-  for i, line in ipairs(lines) do
-    local s, a = parse_line(line)
-    if s then
-      local dist = math.abs(i - cursor)
-      if not best_dist or dist < best_dist then
-        best, best_attrs, best_dist = s, a, dist
+  -- Preferir matches en la línea actual (más cercano a columna)
+  local current_line_matches = {}
+  for _, m in ipairs(all) do
+    if m.row == row then
+      table.insert(current_line_matches, m)
+    end
+  end
+  local current = pick_closest(current_line_matches, col)
+  if current then
+    return resolve(current.src), current.attrs
+  end
+
+  -- Si el cursor está dentro de un <img> multilínea, el row del match es la línea
+  -- de apertura; comprobar si el cursor está entre row de inicio y la línea con ">"
+  for _, m in ipairs(all) do
+    if m.row <= row then
+      -- buscar cierre del tag desde m.row
+      local found_close = false
+      for j = m.row, math.min(#lines, m.row + 20) do
+        if lines[j]:find(">") then
+          if row <= j then
+            return resolve(m.src), m.attrs
+          end
+          found_close = true
+          break
+        end
+      end
+      if not found_close and row <= m.row + 20 then
+        -- tag sin cierre claro, pero cerca
       end
     end
   end
+
+  -- Fallback: el más cercano por distancia de línea (y columna como desempate)
+  local best, best_dist, best_col_dist
+  for _, m in ipairs(all) do
+    local dist = math.abs(m.row - row)
+    local col_dist = math.abs(m.col - col)
+    if not best_dist or dist < best_dist or (dist == best_dist and col_dist < (best_col_dist or math.huge)) then
+      best, best_dist, best_col_dist = m, dist, col_dist
+    end
+  end
   if best then
-    return resolve(best), best_attrs
+    return resolve(best.src), best.attrs
   end
   return nil
 end
