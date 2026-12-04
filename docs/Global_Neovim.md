@@ -19,7 +19,9 @@ formateo, búsqueda en el proyecto y Git.
 - `git` y `curl` (para descargar plugins y herramientas).
 - `rg` (ripgrep) y `fd` (búsqueda de Telescope).
 - `xclip` (portapapeles en X11).
-- `node` y `npm` (algunos servidores LSP se instalan con npm).
+- `node` y `npm` (algunos servidores LSP se instalan con npm y
+  markdown-preview.nvim usa su binario precompilado).
+- `perl` (wrapper `utftex-safe` para el render de LaTeX en el buffer).
 - `gcc` y `make` (compilar parsers de Tree-sitter).
 
 En Debian/Ubuntu:
@@ -227,13 +229,22 @@ Markdown (`sn`, `sn2`, `ssn`, `snn`, `snn2`, `lim`, `conv`) y LaTeX/tex
 
 | Atajo | Acción |
 |---|---|
-| `<leader>um` | Activar/desactivar el renderizado |
+| `<leader>um` | Activar/desactivar el renderizado dentro del buffer |
 | `:RenderMarkdown toggle` | Lo mismo, por comando |
-| Abrir un `.md` | Se renderiza automáticamente |
+| `<leader>mp` | Abrir/cerrar la vista previa en el navegador (KaTeX) |
+| `:MarkdownPreview` | Abrir la vista previa en el navegador |
+| `:MarkdownPreviewStop` | Cerrar la vista previa del navegador |
+| Abrir un `.md` | Se renderiza automáticamente en el buffer |
 
-El renderizado oculta la sintaxis (`#`, `**`, tablas, checkboxes…) y muestra las
-fórmulas LaTeX convertidas a Unicode. La línea donde está el cursor se muestra
-en crudo para que puedas editarla; al moverte, vuelve a renderizarse.
+`<leader>um` **se conserva** y sigue controlando el renderizado dentro de nvim:
+oculta la sintaxis (`#`, `**`, tablas, checkboxes…) y muestra las fórmulas LaTeX
+convertidas a Unicode. La línea donde está el cursor se muestra en crudo para
+que puedas editarla; al moverte, vuelve a renderizarse.
+
+`<leader>mp` es independiente: abre el archivo Markdown en una pestaña del
+navegador con markdown-preview.nvim y KaTeX. Allí el LaTeX se renderiza de
+verdad, no se convierte a Unicode. La vista previa no se cierra al cambiar de
+buffer (`mkdp_auto_close = 0`).
 
 ### Vista previa de HTML/CSS/JS
 
@@ -279,8 +290,9 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 2. `<leader>e` para ver los archivos; `o` para abrir uno.
 3. Edita y guarda con `Ctrl+s`.
 4. `<leader>ff` o `<leader>fg` para saltar entre archivos y buscar texto.
-5. En un `.md`, `<leader>um` alterna entre texto crudo y renderizado.
-6. En un `.html`, `<leader>p` abre la vista previa y `<leader>P` la cierra.
+5. En un `.md`, `<leader>um` alterna entre texto crudo y renderizado en el buffer.
+6. En un `.md`, `<leader>mp` abre la vista previa en el navegador con KaTeX.
+7. En un `.html`, `<leader>p` abre la vista previa y `<leader>P` la cierra.
 
 ---
 
@@ -293,9 +305,16 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
   modo bitmap dentro de la terminal: resolución baja, CPU alto, sin selección de
   texto, sin consola de desarrollo y sin vídeo/audio. Sirve para comprobar que
   la página carga y que el CSS/JS funcionan, no para sustituir al navegador.
-- **LaTeX se convierte a Unicode** con `utftex`. Funciona bien con fracciones,
-  raíces, integrales, sub/superíndices y letras griegas; no hay tipografía real
-  ni entornos complejos. Lo que no entiende queda en texto crudo.
+- **LaTeX se convierte a Unicode** con `utftex-safe`, un wrapper de `utftex`
+  que reescribe operadores que utftex no conoce (`\sup`, `\inf`, `\limsup`,
+  `\dim`, `\ker`, `\Pr`, etc.) como `\operatorname{...}`. También quita
+  `\boxed`/`\fbox` (el marco), convierte `\xrightarrow`/`\xleftarrow` en
+  `\stackrel` y elimina el espaciado opcional de `\\[0.5em]`. Funciona bien con
+  fracciones, raíces, integrales, sub/superíndices y letras griegas; no hay
+  tipografía real ni entornos complejos. Si aparece `error`, revisa
+  `:checkhealth render-markdown` y que `scripts/utftex-safe` sea ejecutable.
+  Para bloques grandes con `\boxed`, `array` o texto largo, el Unicode puede
+  quedar desalineado; para eso usa `<leader>mp` (KaTeX en el navegador).
 - **Imágenes dentro del buffer:** depende de la terminal. Tilix/VTE no soporta
   Kitty ni Sixel, así que el preview usa `chafa` (bloques) o una ventana aparte.
   En Kitty, WezTerm o Ghostty se podrían ver inline, pero esta configuración no
@@ -322,6 +341,8 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | Iconos como cuadros | Instala una Nerd Font y selecciónala en la terminal (`./install.sh --extras`) |
 | `carbonyl no está en el PATH` | `./install.sh --extras` o instala Carbonyl a mano |
 | Las fórmulas se ven en crudo | Falta `utftex`: `./install.sh --extras` |
+| Las fórmulas muestran `error` en el buffer | Comprueba que `scripts/utftex-safe` existe y es ejecutable; luego `:checkhealth render-markdown` |
+| `:MarkdownPreview` no existe | Abre un archivo Markdown (el comando es buffer-local) y ejecuta `:Lazy sync` |
 | Error al instalar el parser `latex` | Instala el CLI `tree-sitter` (`cargo install tree-sitter-cli` o binario oficial) y ejecuta `./scripts/install-latex-parser.sh` |
 | El portapapeles no funciona | `sudo apt install xclip` (X11) |
 | El LSP no arranca | `:checkhealth vim.lsp`, `:Mason`; espera a que termine la instalación |
@@ -339,11 +360,13 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | `lua/core/keymaps.lua` | Atajos globales |
 | `lua/core/lazy.lua` | Lista de plugins |
 | `lua/core/plugins/` | Configuración de cada plugin |
+| `lua/core/plugins/render-markdown.lua` | Renderizado Markdown/LaTeX en el buffer y conversor `utftex-safe` |
 | `lua/core/plugins/lsp/lspconfig.lua` | Servidores LSP activos y atajos de LSP |
 | `lua/core/plugins/lsp/mason.lua` | Servidores que Mason instala |
 | `lua/core/plugins/lsp/mason-tools.lua` | Formateadores que Mason instala |
 | `lua/core/preview.lua` | Vista previa HTML (Carbonyl/w3m) |
 | `lua/core/images.lua` | Vista previa de imágenes |
+| `scripts/utftex-safe` | Wrapper de utftex que reescribe operadores no soportados |
 | `scripts/install-latex-parser.sh` | Compila el parser de LaTeX |
 
 Para añadir un servidor LSP: instálalo con `:MasonInstall nombre` y añade su

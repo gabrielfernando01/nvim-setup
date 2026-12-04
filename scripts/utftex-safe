@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# utftex-safe: wrapper de utftex para render-markdown.nvim.
+#
+# utftex no reconoce varios operadores LaTeX (\sup, \inf, \limsup, \liminf,
+# \dim, \gcd, \hom, \ker, \Pr, \lg, ...). Los reescribimos como
+# \operatorname{...}, que utftex sí renderiza, conservando subíndices y
+# superíndices porque solo se cambia el nombre del comando.
+#
+# Además:
+#   \boxed / \fbox / \framebox  -> se quita el marco (utftex no lo soporta).
+#   \xrightarrow{...}           -> \stackrel{...}{\longrightarrow}.
+#   \xleftarrow{...}            -> \stackrel{...}{\longleftarrow}.
+#   \\[0.5em]                   -> \\ (utftex no entiende el espaciado opcional).
+#
+# Uso: recibe LaTeX por stdin y escribe el resultado de utftex por stdout.
+
+set -euo pipefail
+
+utftex_bin="${UTFEX_BIN:-$(command -v utftex || echo "$HOME/.local/bin/utftex")}"
+
+perl -pe '
+  s{\\(limsup|liminf|argmax|argmin|injlim|projlim|arccos|arcsin|arctan|sup|inf|lim|max|min|det|arg|deg|dim|exp|log|ln|lg|sinh|sinc|sin|cosh|cos|tanh|tan|coth|cot|sec|csc|gcd|hom|ker|sgn|erf|tr|rank|span|diag|Pr)(?![A-Za-z])}{\\operatorname{$1}}g;
+  s{\\(?:boxed|fbox|framebox)(?=\{)}{}g;
+  s{\\xrightarrow\{([^{}]*)\}}{\\stackrel{$1}{\\longrightarrow}}g;
+  s{\\xleftarrow\{([^{}]*)\}}{\\stackrel{$1}{\\longleftarrow}}g;
+  s/\\\\\[[^\]]*\]/\\\\/g;
+' | "$utftex_bin"

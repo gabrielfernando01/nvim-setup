@@ -1,3 +1,5 @@
+local utftex_safe = vim.fn.stdpath("config") .. "/scripts/utftex-safe"
+
 require("render-markdown").setup({
   heading = {
     sign = false,
@@ -7,7 +9,7 @@ require("render-markdown").setup({
   code = {
     sign = false,
     style = "full",
-    position = "inline",
+    position = "left",
   },
   bullet = {
     icons = { "●", "○", "◆", "◇" },
@@ -18,16 +20,18 @@ require("render-markdown").setup({
   quote = {
     icon = "▋",
   },
-  table = {
+  pipe_table = {
     enabled = true,
   },
   link = {
     enabled = true,
   },
-  -- Fórmulas LaTeX -> Unicode con utftex (instalado en ~/.local/bin)
+  -- Fórmulas LaTeX -> Unicode con utftex-safe (wrapper de utftex)
   latex = {
     enabled = true,
-    converter = { "utftex", "latex2text" },
+    -- utftex-safe reescribe operadores que utftex no conoce (\sup, \inf, ...)
+    -- como \operatorname{...}; utftex queda como respaldo.
+    converter = { utftex_safe, "utftex" },
     inline = true,
     block = true,
   },

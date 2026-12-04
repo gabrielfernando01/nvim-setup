@@ -124,6 +124,33 @@ require("lazy").setup({
     config = cfg("core.plugins.render-markdown"),
   },
 
+  -- Vista previa de Markdown en el navegador (KaTeX)
+  {
+    "iamcco/markdown-preview.nvim",
+    cmd = { "MarkdownPreview", "MarkdownPreviewStop", "MarkdownPreviewToggle" },
+    ft = { "markdown" },
+    build = "cd app && ./install.sh",
+    init = function()
+      vim.g.mkdp_auto_close = 0
+      vim.g.mkdp_theme = "dark"
+      vim.g.mkdp_filetypes = { "markdown" }
+      vim.g.mkdp_preview_options = {
+        katex = {},
+        mkit = {},
+        uml = {},
+        maid = {},
+        disable_sync_scroll = 0,
+        sync_scroll_type = "middle",
+        hide_yaml_meta = 1,
+        sequence_diagrams = {},
+        flowchart_diagrams = {},
+        content_editable = false,
+        disable_filename = 0,
+        toc = {},
+      }
+    end,
+  },
+
   -- Formateo al guardar
   { "stevearc/conform.nvim", config = cfg("core.plugins.conform") },
 

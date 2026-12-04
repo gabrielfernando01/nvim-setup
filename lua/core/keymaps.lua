@@ -42,8 +42,17 @@ vim.keymap.set("n", "<leader>fg", "<cmd>Telescope live_grep<CR>", { desc = "Busc
 vim.keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Buscar en buffers" })
 vim.keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "Ayuda" })
 
--- Markdown renderizado
-vim.keymap.set("n", "<leader>um", "<cmd>RenderMarkdown toggle<CR>", { desc = "Markdown render on/off" })
+-- Markdown renderizado dentro del buffer
+vim.keymap.set("n", "<leader>um", "<cmd>RenderMarkdown toggle<CR>", { desc = "Markdown render on/off (buffer)" })
+
+-- Markdown preview en el navegador (KaTeX)
+vim.keymap.set("n", "<leader>mp", function()
+  if vim.bo.filetype == "markdown" then
+    vim.cmd("MarkdownPreviewToggle")
+  else
+    vim.notify("Abre un archivo Markdown para la vista previa", vim.log.levels.WARN)
+  end
+end, { desc = "Markdown preview (navegador)" })
 
 -- Formateo
 vim.keymap.set({ "n", "v" }, "<leader>fm", function()
