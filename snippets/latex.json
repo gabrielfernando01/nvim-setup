@@ -23,5 +23,20 @@
     "prefix": "conv",
     "body": "${1:f}_{${2:n}} \\, \\xrightarrow{\\;$2 \\to \\infty\\;} \\, ${3:f}$0",
     "description": "Convergencia f_n → f cuando n → ∞"
+  },
+  "Bloque boxed con definición": {
+    "prefix": "boxed",
+    "body": [
+      "\\[",
+      "\\boxed{",
+      "\\begin{array}{c}",
+      "  \\textbf{${1:Definicion}}\\\\\\[0.6em]",
+      "  ${2:test}",
+      "\\end{array}",
+      "}",
+      "\\]",
+      "$0"
+    ],
+    "description": "Bloque boxed con definición (LaTeX)"
   }
 }
