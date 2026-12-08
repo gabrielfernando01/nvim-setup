@@ -124,8 +124,9 @@ esac
 # 3. Plugins y formateadores
 # ---------------------------------------------------------------------------
 info "Instalando/actualizando plugins (lazy.nvim)"
-if nvim --headless "+Lazy! sync" +qa; then
-  ok "plugins sincronizados"
+# restore = usa versiones exactas de lazy-lock.json; sync = busca actualizaciones.
+if nvim --headless "+Lazy! restore" +qa; then
+  ok "plugins restaurados a lazy-lock.json"
 else
   warn "lazy.nvim devolvió un error; abre nvim y revisa :Lazy"
 fi

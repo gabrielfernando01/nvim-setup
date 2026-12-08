@@ -343,7 +343,7 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | `carbonyl no está en el PATH` | `./install.sh --extras` o instala Carbonyl a mano |
 | Las fórmulas se ven en crudo | Falta `utftex`: `./install.sh --extras` |
 | Las fórmulas muestran `error` en el buffer | Comprueba que `scripts/utftex-safe` existe y es ejecutable; luego `:checkhealth render-markdown` |
-| `:MarkdownPreview` no existe | Abre un archivo Markdown (el comando es buffer-local) y ejecuta `:Lazy sync` |
+| `:MarkdownPreview` no existe | Abre un archivo Markdown (el comando es buffer-local) y ejecuta `:Lazy restore` |
 | Error al instalar el parser `latex` | Instala el CLI `tree-sitter` (`cargo install tree-sitter-cli` o binario oficial) y ejecuta `./scripts/install-latex-parser.sh` |
 | El portapapeles no funciona | `sudo apt install xclip` (X11) |
 | El LSP no arranca | `:checkhealth vim.lsp`, `:Mason`; espera a que termine la instalación |
