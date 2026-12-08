@@ -5,7 +5,7 @@ JavaScript y Markdown con fórmulas LaTeX**, con una experiencia parecida a
 VS Code: ratón, explorador de archivos, pestañas, autocompletado, diagnóstico,
 formateo, búsqueda en el proyecto y Git.
 
-> Probada en Debian 12 con Neovim 0.11.5 y Tilix (X11). En otras terminales de
+> Probada en Debian 12 con Neovim 0.12.7 y Tilix (X11). En otras terminales de
 > Linux funciona igual; en macOS cambian algunas rutas y herramientas del
 > sistema.
 
@@ -46,18 +46,19 @@ sudo apt install -y w3m chafa xterm libsixel-bin
 - `xterm` + `libsixel-bin`: ver imágenes con píxeles reales (Sixel).
 - Un visor de imágenes del sistema (Gwenview, Eye of GNOME, etc.).
 
-### 1.2 Instalar Neovim 0.11+
+### 1.2 Instalar Neovim 0.12.7
 
 Si tu distribución trae una versión anterior, instala el binario oficial sin
 `sudo`:
 
 ```bash
-mkdir -p ~/.local/bin ~/.local/opt
-curl -fL -o /tmp/nvim.tar.gz \
-  https://github.com/neovim/neovim/releases/download/v0.11.5/nvim-linux-x86_64.tar.gz
-tar -C ~/.local/opt -xzf /tmp/nvim.tar.gz
-ln -sf ~/.local/opt/nvim-linux-x86_64/bin/nvim ~/.local/bin/nvim
+cd ~/.config/nvim
+./scripts/install-nvim.sh
 ```
+
+El script verifica el checksum, instala en `~/.local/opt/nvim-linux-x86_64`,
+crea el enlace en `~/.local/bin/nvim` y limpia la caché Lua. Si ya existe una
+instalación escribible en `/usr/local/nvim-linux64`, actualiza esa copia.
 
 Comprueba que `~/.local/bin` esté en tu `PATH` y que la versión sea correcta:
 
@@ -346,7 +347,8 @@ muestra `ancho×alto px` y compara con los atributos `width`/`height` del HTML.
 | Error al instalar el parser `latex` | Instala el CLI `tree-sitter` (`cargo install tree-sitter-cli` o binario oficial) y ejecuta `./scripts/install-latex-parser.sh` |
 | El portapapeles no funciona | `sudo apt install xclip` (X11) |
 | El LSP no arranca | `:checkhealth vim.lsp`, `:Mason`; espera a que termine la instalación |
-| Neovim da errores al arrancar | Comprueba `nvim --version` (debe ser 0.11+) y ejecuta `:checkhealth` |
+| Neovim da errores al arrancar | Comprueba `nvim --version` (0.12.7) y ejecuta `:checkhealth` |
+| `cache_loader: module 'vim.lsp._watchfiles' not found` | Ejecuta `./scripts/install-nvim.sh`, reinicia Neovim y verifica que el binario no está en `/tmp/.mount_nvim*` |
 | Se ve todo en blanco y negro | `:checkhealth` y comprueba que el terminal soporta 256 colores/truecolor |
 
 ---

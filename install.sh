@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Instalador de nvim-setup. No usa sudo.
 #
-#   ./install.sh            plugins + formateadores + comprobaciones
+#   ./install.sh            Neovim + plugins + formateadores + comprobaciones
 #   ./install.sh --extras   además: Nerd Font, Carbonyl y utftex
 #
+# Neovim 0.12.7 se instala/actualiza desde el tarball oficial si hace falta.
 # Todo lo que instala queda en ~/.local y ~/.local/share/nvim.
 set -u
 
@@ -14,6 +15,9 @@ OPT_DIR="${HOME}/.local/opt"
 FONT_DIR="${HOME}/.local/share/fonts/JetBrainsMonoNerd"
 WITH_EXTRAS=0
 
+# Lo que instalamos en ~/.local/bin debe ganar al Neovim del sistema.
+export PATH="$BIN_DIR:$PATH"
+
 info() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
 ok()   { printf '\033[1;32m  ok\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m  aviso\033[0m %s\n' "$*"; }
@@ -23,8 +27,8 @@ usage() {
   cat <<'EOF'
 Uso: ./install.sh [--extras]
 
-  (sin opciones)  Instala los plugins de lazy.nvim y los formateadores
-                  (prettier, stylua) con Mason. No usa sudo.
+  (sin opciones)  Instala/actualiza Neovim 0.12.7, los plugins de lazy.nvim
+                  y los formateadores (prettier, stylua) con Mason. No usa sudo.
   --extras        Además instala en ~/.local:
                     - JetBrainsMono Nerd Font
                     - Carbonyl 0.0.3 (preview HTML)
@@ -55,6 +59,17 @@ fi
 # ---------------------------------------------------------------------------
 # 1. Neovim
 # ---------------------------------------------------------------------------
+info "Comprobando Neovim"
+if [[ -x "$REPO_DIR/scripts/install-nvim.sh" ]]; then
+  if "$REPO_DIR/scripts/install-nvim.sh"; then
+    ok "Neovim listo"
+  else
+    warn "no se pudo instalar/actualizar Neovim; se usará el que haya en el PATH"
+  fi
+else
+  warn "falta scripts/install-nvim.sh"
+fi
+
 command -v nvim >/dev/null 2>&1 \
   || die "Neovim no está instalado. Instala Neovim 0.11+ y vuelve a ejecutar."
 

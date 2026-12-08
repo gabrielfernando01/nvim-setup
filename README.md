@@ -1,6 +1,6 @@
 # nvim-setup
 
-Configuración personal de **Neovim 0.11+** orientada a HTML, CSS, JavaScript y
+Configuración personal de **Neovim 0.12.7** orientada a HTML, CSS, JavaScript y
 Markdown con fórmulas LaTeX. Incluye ratón, explorador de archivos, pestañas,
 autocompletado, LSP, formateo al guardar, búsqueda en el proyecto, Git, preview
 de HTML dentro de la terminal y renderizado de Markdown.
@@ -52,16 +52,18 @@ los parsers. Puedes seguir el progreso con `:Lazy` y `:Mason`. Cuando terminen:
 
 ### Neovim
 
-**0.11 o superior.** La configuración usa `vim.lsp.config` / `vim.lsp.enable`.
-Si tu distribución trae una versión anterior, instala el binario oficial:
+**0.12.7** (mínimo 0.11; la configuración usa `vim.lsp.config` /
+`vim.lsp.enable`). `install.sh` lo instala o actualiza automáticamente desde el
+tarball oficial. Para hacerlo por separado:
 
 ```bash
-mkdir -p ~/.local/bin ~/.local/opt
-curl -fL -o /tmp/nvim.tar.gz \
-  https://github.com/neovim/neovim/releases/download/v0.11.5/nvim-linux-x86_64.tar.gz
-tar -C ~/.local/opt -xzf /tmp/nvim.tar.gz
-ln -sf ~/.local/opt/nvim-linux-x86_64/bin/nvim ~/.local/bin/nvim
+./scripts/install-nvim.sh
 ```
+
+El script verifica el checksum, instala en `~/.local/opt/nvim-linux-x86_64`,
+deja el enlace en `~/.local/bin/nvim` y limpia la caché Lua. Si encuentra una
+instalación escribible en `/usr/local/nvim-linux64`, actualiza esa copia para
+no depender del `PATH`.
 
 ### Sistema (Debian/Ubuntu)
 
@@ -115,12 +117,13 @@ Si prefieres hacerlo a mano, los comandos están en
 
 | Se instala solo | Hay que instalarlo aparte |
 |---|---|
-| lazy.nvim y los 31 plugins fijados en `lazy-lock.json` | Neovim 0.11+ |
-| Servidores LSP de `mason.lua` (en el primer arranque) | Paquetes del sistema (`rg`, `fd`, `xclip`, `node`, `gcc`…) |
-| `prettier` y `stylua` (Mason) | Fuente Nerd (`--extras`) |
-| Parsers de Tree-sitter de `treesitter.lua` | Carbonyl (`--extras`) |
-| Parser de LaTeX (`scripts/install-latex-parser.sh`) | `utftex` (`--extras`) |
-| Opciones, atajos y configuración de plugins | Login de Copilot (`:Copilot setup`) |
+| Neovim 0.12.7 (`scripts/install-nvim.sh`) | Paquetes del sistema (`rg`, `fd`, `xclip`, `node`, `gcc`…) |
+| lazy.nvim y los 31 plugins fijados en `lazy-lock.json` | Fuente Nerd (`--extras`) |
+| Servidores LSP de `mason.lua` (en el primer arranque) | Carbonyl (`--extras`) |
+| `prettier` y `stylua` (Mason) | `utftex` (`--extras`) |
+| Parsers de Tree-sitter de `treesitter.lua` | Login de Copilot (`:Copilot setup`) |
+| Parser de LaTeX (`scripts/install-latex-parser.sh`) | |
+| Opciones, atajos y configuración de plugins | |
 
 > **Parser de LaTeX.** No se instala con `:TSInstall` porque el CLI
 > `tree-sitter` 0.24 no puede generar el ABI 15 que pide Neovim 0.11.
@@ -139,6 +142,7 @@ Si prefieres hacerlo a mano, los comandos están en
 ├── lazy-lock.json                 # versiones exactas de los plugins
 ├── install.sh                     # instalador sin sudo
 ├── scripts/
+│   ├── install-nvim.sh            # instala/actualiza Neovim 0.12.7
 │   └── install-latex-parser.sh    # compila el parser latex (ABI 14)
 ├── docs/
 │   └── Global_Neovim.md           # manual de uso y atajos
@@ -164,7 +168,14 @@ Si prefieres hacerlo a mano, los comandos están en
 ```bash
 cd ~/.config/nvim
 git pull
-nvim --headless "+Lazy! sync" +qa
+./install.sh
+```
+
+`install.sh` actualiza Neovim (si hace falta), sincroniza los plugins fijados en
+`lazy-lock.json` y revisa formateadores y parsers. Si solo quieres mover Neovim:
+
+```bash
+./scripts/install-nvim.sh
 ```
 
 Dentro de Neovim, para actualizar servidores y parsers:
@@ -196,6 +207,7 @@ rm -rf ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim
 
 | Síntoma | Causa / solución |
 |---|---|
+| `cache_loader: module 'vim.lsp._watchfiles' not found` | Vienes del AppImage: ejecuta `./scripts/install-nvim.sh`, reinicia Neovim y comprueba que `readlink -f "$(command -v nvim)"` ya no apunta a `/tmp/.mount_nvim*` |
 | `fd: command not found` | `sudo apt install fd-find` y `ln -sf "$(command -v fdfind)" ~/.local/bin/fd` |
 | Iconos como cuadros | Falta la Nerd Font o no está seleccionada en la terminal |
 | `carbonyl no está en el PATH` | `./install.sh --extras` |
